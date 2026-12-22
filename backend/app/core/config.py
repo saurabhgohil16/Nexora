@@ -67,7 +67,8 @@ class Settings(BaseSettings):
     PASSWORD_RESET_TOKEN_EXPIRE_MINUTES: int = 30
     FRONTEND_BASE_URL: str = "http://localhost:5173"
 
-    # Email (SMTP optional for dev)
+    # Email (Resend HTTPS API for Render Free Tier, or SMTP fallback)
+    RESEND_API_KEY: str | None = None
     SMTP_HOST: str | None = None
     SMTP_PORT: int = 587
     SMTP_USER: str | None = None
@@ -84,6 +85,11 @@ class Settings(BaseSettings):
 
     # Dataset Storage & Limits
     STORAGE_BACKEND: str = "local"
+    S3_ENDPOINT_URL: str | None = None
+    S3_BUCKET_NAME: str | None = None
+    S3_ACCESS_KEY_ID: str | None = None
+    S3_SECRET_ACCESS_KEY: str | None = None
+    S3_REGION: str = "auto"
     DATASET_STORAGE_DIR: str = "./storage/datasets"
     AVATAR_STORAGE_DIR: str = "./storage/avatars"
     AVATAR_MAX_SIZE_MB: int = 2

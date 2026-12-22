@@ -4,6 +4,8 @@ import html
 import smtplib
 import ssl
 
+import httpx
+
 from app.core.config import settings
 from app.core.logging import logger
 
@@ -58,37 +60,90 @@ def _build_reset_html(reset_url: str, expire_minutes: int) -> str:
 </html>"""
 
 
+def _send_via_resend(*, to_email: str, subject: str, text_body: str, html_body: str) -> bool:
+    """Dispatch email via Resend HTTPS API (port 443 — works on Render Free Tier)."""
+    from_header = formataddr((settings.EMAIL_FROM_NAME, settings.EMAIL_FROM))
+    try:
+        response = httpx.post(
+            "https://api.resend.com/emails",
+            headers={
+                "Authorization": f"Bearer {settings.RESEND_API_KEY}",
+                "Content-Type": "application/json",
+            },
+            json={
+                "from": from_header,
+                "to": [to_email],
+                "subject": subject,
+                "text": text_body,
+                "html": html_body,
+            },
+            timeout=15.0,
+        )
+        if response.status_code >= 400:
+            logger.error(
+                "Resend API rejected password reset email (status=%s).",
+                response.status_code,
+            )
+            raise EmailDeliveryError(
+                "Password reset email could not be delivered at this time."
+            )
+        logger.info("Password reset email dispatched via Resend HTTPS API.")
+        return True
+    except EmailDeliveryError:
+        raise
+    except Exception as exc:
+        logger.error(
+            "Failed to dispatch password reset email via Resend (%s).",
+            type(exc).__name__,
+        )
+        raise EmailDeliveryError(
+            "Password reset email could not be delivered at this time."
+        ) from exc
+
+
 def send_password_reset_email(*, to_email: str, reset_token: str) -> bool:
     """
     Send a branded NEXORA password reset email (HTML + plain text).
 
-    Returns True when dispatched via SMTP, False when SMTP is not configured
-    (dev mode), and raises EmailDeliveryError when SMTP delivery fails.
-    Never logs raw reset tokens, reset URLs, or SMTP credentials.
+    Uses Resend HTTPS API when RESEND_API_KEY is configured (recommended for
+    Render Free Tier, which blocks outbound SMTP ports), otherwise falls back
+    to SMTP. Returns False when neither is configured (dev mode).
+    Never logs raw reset tokens, reset URLs, API keys, or SMTP credentials.
     """
     reset_url = (
         f"{settings.FRONTEND_BASE_URL.rstrip('/')}/reset-password?token={reset_token}"
     )
     expire_minutes = settings.PASSWORD_RESET_TOKEN_EXPIRE_MINUTES
-
-    if not settings.SMTP_HOST:
-        logger.warning(
-            "Password reset email not sent: SMTP_HOST is not configured (dev mode)."
-        )
-        return False
-
-    msg = EmailMessage()
-    msg["Subject"] = "Reset Your NEXORA Password"
-    msg["From"] = formataddr((settings.EMAIL_FROM_NAME, settings.EMAIL_FROM))
-    msg["To"] = to_email
-    msg.set_content(
+    subject = "Reset Your NEXORA Password"
+    text_body = (
         "You requested a password reset for your NEXORA account.\n\n"
         f"Reset your password using this single-use link (expires in {expire_minutes} minutes):\n"
         f"{reset_url}\n\n"
         "If you did not request this, you can safely ignore this email. "
         "Your password will remain unchanged."
     )
-    msg.add_alternative(_build_reset_html(reset_url, expire_minutes), subtype="html")
+    html_body = _build_reset_html(reset_url, expire_minutes)
+
+    if settings.RESEND_API_KEY:
+        return _send_via_resend(
+            to_email=to_email,
+            subject=subject,
+            text_body=text_body,
+            html_body=html_body,
+        )
+
+    if not settings.SMTP_HOST:
+        logger.warning(
+            "Password reset email not sent: neither RESEND_API_KEY nor SMTP_HOST is configured (dev mode)."
+        )
+        return False
+
+    msg = EmailMessage()
+    msg["Subject"] = subject
+    msg["From"] = formataddr((settings.EMAIL_FROM_NAME, settings.EMAIL_FROM))
+    msg["To"] = to_email
+    msg.set_content(text_body)
+    msg.add_alternative(html_body, subtype="html")
 
     ssl_context = ssl.create_default_context()
     try:
