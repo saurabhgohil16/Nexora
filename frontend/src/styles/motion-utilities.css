@@ -1,0 +1,354 @@
+/*
+ * NEXORA Squash & Stretch Motion Utilities
+ * GPU-only (transform + opacity) utility classes and scoped Control Room rules.
+ * Keeps text crisp while typing, respects prefers-reduced-motion, and avoids
+ * conflicting with loaders, ScrollReveal, tooltips, and onboarding overlays.
+ */
+
+@layer components {
+  /* Explicit reusable button squash & stretch */
+  .sq-btn {
+    transform-origin: center center;
+    transition:
+      transform var(--sq-dur-release) var(--sq-ease-spring),
+      background-color var(--sq-dur-hover) var(--sq-ease-smooth),
+      border-color var(--sq-dur-hover) var(--sq-ease-smooth),
+      color var(--sq-dur-hover) var(--sq-ease-smooth),
+      box-shadow var(--sq-dur-hover) var(--sq-ease-smooth),
+      opacity var(--sq-dur-hover) var(--sq-ease-smooth);
+  }
+
+  .sq-btn:not(:disabled):not([aria-disabled="true"]):not([aria-busy="true"]):not([data-no-press-scale]):hover {
+    transform: scale(var(--sq-btn-hover-scale));
+  }
+
+  .sq-btn:not(:disabled):not([aria-disabled="true"]):not([aria-busy="true"]):not([data-no-press-scale]):active {
+    transform: scaleX(var(--sq-btn-press-sx)) scaleY(var(--sq-btn-press-sy));
+    transition-duration: var(--sq-dur-press);
+    transition-timing-function: var(--sq-ease-press);
+  }
+
+  /* Icon-only / compact circular & square action buttons */
+  .sq-icon-btn {
+    transform-origin: center center;
+    transition:
+      transform var(--sq-dur-release) var(--sq-ease-spring),
+      background-color var(--sq-dur-hover) var(--sq-ease-smooth),
+      border-color var(--sq-dur-hover) var(--sq-ease-smooth),
+      color var(--sq-dur-hover) var(--sq-ease-smooth);
+  }
+
+  .sq-icon-btn:not(:disabled):not([aria-disabled="true"]):not([aria-busy="true"]):hover {
+    transform: scale(var(--sq-icon-btn-hover-scale));
+  }
+
+  .sq-icon-btn:not(:disabled):not([aria-disabled="true"]):not([aria-busy="true"]):active {
+    transform: scaleX(var(--sq-icon-btn-press-sx)) scaleY(var(--sq-icon-btn-press-sy));
+    transition-duration: var(--sq-dur-press);
+    transition-timing-function: var(--sq-ease-press);
+  }
+
+  /* Interactive card surface (only apply to genuinely clickable cards) */
+  .sq-card-interactive {
+    transform-origin: center center;
+    transition:
+      transform var(--sq-dur-release) var(--sq-ease-spring),
+      background-color var(--sq-dur-hover) var(--sq-ease-smooth),
+      border-color var(--sq-dur-hover) var(--sq-ease-smooth),
+      box-shadow var(--sq-dur-hover) var(--sq-ease-smooth);
+  }
+
+  .sq-card-interactive:hover {
+    transform: translate3d(0, var(--sq-card-hover-y), 0) scale(var(--sq-card-hover-scale));
+  }
+
+  .sq-card-interactive:active {
+    transform: translate3d(0, 0, 0) scaleX(var(--sq-card-press-sx)) scaleY(var(--sq-card-press-sy));
+    transition-duration: var(--sq-dur-press);
+    transition-timing-function: var(--sq-ease-press);
+  }
+
+  /* Subtle icon response inside nav links, buttons, and toolbars */
+  .sq-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transform-origin: center center;
+    transition: transform var(--sq-dur-release) var(--sq-ease-spring);
+  }
+
+  .sq-icon-trigger:hover .sq-icon,
+  .sq-icon:hover {
+    transform: scale(var(--sq-icon-hover-scale));
+  }
+
+  .sq-icon-trigger:active .sq-icon,
+  .sq-icon:active {
+    transform: scale(var(--sq-icon-press-scale));
+    transition-duration: var(--sq-dur-press);
+    transition-timing-function: var(--sq-ease-press);
+  }
+
+  /* Form controls: keep text inputs crisp (focus glow only, zero distortion while typing) */
+  .sq-input {
+    transition:
+      border-color var(--sq-dur-control) var(--sq-ease-smooth),
+      background-color var(--sq-dur-control) var(--sq-ease-smooth),
+      box-shadow var(--sq-dur-control) var(--sq-ease-smooth);
+  }
+
+  .sq-input:focus-visible {
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18);
+  }
+
+  /* Choice controls: checkboxes, radios, switches */
+  .sq-choice {
+    transform-origin: center center;
+    transition:
+      transform var(--sq-dur-release) var(--sq-ease-spring),
+      background-color var(--sq-dur-control) var(--sq-ease-smooth),
+      border-color var(--sq-dur-control) var(--sq-ease-smooth);
+  }
+
+  .sq-choice:not(:disabled):active {
+    transform: scaleX(var(--sq-control-press-sx)) scaleY(var(--sq-control-press-sy));
+    transition-duration: var(--sq-dur-press);
+  }
+
+  /*
+   * Scoped automatic Squash & Stretch inside the NEXORA Control Room.
+   * Covers every standard button, link-button, checkbox, radio, file dropzone,
+   * and segmented tab across all authenticated routes without touching the
+   * landing page or interfering with loading/disabled/static containers.
+   */
+  @media (prefers-reduced-motion: no-preference) {
+    /* Standalone / compact buttons: full squash & stretch */
+    .nexora-control-room
+      button:not(:disabled):not([aria-disabled="true"]):not([aria-busy="true"]):not([data-no-press-scale]):not([data-motion-managed]) {
+      transform-origin: center center;
+      transition-property: transform, background-color, border-color, color, box-shadow, opacity;
+      transition-duration: var(--sq-dur-release), var(--sq-dur-hover), var(--sq-dur-hover), var(--sq-dur-hover), var(--sq-dur-hover), var(--sq-dur-hover);
+      transition-timing-function: var(--sq-ease-spring), var(--sq-ease-smooth), var(--sq-ease-smooth), var(--sq-ease-smooth), var(--sq-ease-smooth), var(--sq-ease-smooth);
+    }
+
+    /* Only compact (non full-width, non popover/menu/table-row) buttons scale up on hover.
+       Full-width list items, dropdown rows, and menu items MUST NOT scale wider than their
+       parent scroll/overflow container, otherwise their side borders get clipped. */
+    .nexora-control-room
+      button:not(:disabled):not([aria-disabled="true"]):not([aria-busy="true"]):not([data-no-press-scale]):not([data-motion-managed]):not(.w-full):not([role="menuitem"]):not([role="option"]):hover {
+      transform: scale(var(--sq-btn-hover-scale));
+    }
+
+    .nexora-control-room
+      .nexora-popover button:not(:disabled):not([aria-disabled="true"]):not([aria-busy="true"]):hover,
+    .nexora-control-room
+      .nexora-select-menu button:not(:disabled):not([aria-disabled="true"]):not([aria-busy="true"]):hover,
+    .nexora-control-room
+      .nexora-command-menu button:not(:disabled):not([aria-disabled="true"]):not([aria-busy="true"]):hover,
+    .nexora-control-room
+      tbody button:not(:disabled):not([aria-disabled="true"]):not([aria-busy="true"]):hover {
+      transform: none;
+    }
+
+    .nexora-control-room
+      button:not(:disabled):not([aria-disabled="true"]):not([aria-busy="true"]):not([data-no-press-scale]):not([data-motion-managed]):not(.w-full):not([role="menuitem"]):not([role="option"]):active {
+      transform: scaleX(var(--sq-btn-press-sx)) scaleY(var(--sq-btn-press-sy));
+      transition-duration: var(--sq-dur-press);
+      transition-timing-function: var(--sq-ease-press);
+    }
+
+    /* Bounded inward squash for full-width list/popover/menu buttons (zero side clipping) */
+    .nexora-control-room
+      button.w-full:not(:disabled):not([aria-disabled="true"]):not([aria-busy="true"]):not([data-no-press-scale]):not([data-motion-managed]):active,
+    .nexora-control-room
+      .nexora-popover button:not(:disabled):not([aria-disabled="true"]):not([aria-busy="true"]):active,
+    .nexora-control-room
+      .nexora-select-menu button:not(:disabled):not([aria-disabled="true"]):not([aria-busy="true"]):active,
+    .nexora-control-room
+      .nexora-command-menu button:not(:disabled):not([aria-disabled="true"]):not([aria-busy="true"]):active {
+      transform: scaleX(0.992) scaleY(0.965);
+      transition-duration: var(--sq-dur-press);
+      transition-timing-function: var(--sq-ease-press);
+    }
+
+    /* Checkboxes & radios */
+    .nexora-control-room input[type="checkbox"]:not(:disabled),
+    .nexora-control-room input[type="radio"]:not(:disabled) {
+      transform-origin: center center;
+      transition: transform var(--sq-dur-release) var(--sq-ease-spring);
+    }
+
+    .nexora-control-room input[type="checkbox"]:not(:disabled):active,
+    .nexora-control-room input[type="radio"]:not(:disabled):active {
+      transform: scaleX(1.12) scaleY(0.86);
+      transition-duration: var(--sq-dur-press);
+    }
+
+    /* Subtle hover/focus response for inputs & textareas (no scale distortion while typing) */
+    .nexora-control-room input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not(:disabled),
+    .nexora-control-room textarea:not(:disabled) {
+      transition:
+        border-color var(--sq-dur-control) var(--sq-ease-smooth),
+        background-color var(--sq-dur-control) var(--sq-ease-smooth),
+        box-shadow var(--sq-dur-control) var(--sq-ease-smooth);
+    }
+
+    /* Subtle icon lift inside topbar/nav/action buttons */
+    .nexora-control-room button:not(:disabled):not([aria-busy="true"]):hover > svg:first-child,
+    .nexora-control-room a:hover > svg:first-child {
+      transform: scale(var(--sq-icon-hover-scale));
+    }
+
+    .nexora-control-room button > svg:first-child,
+    .nexora-control-room a > svg:first-child {
+      transition: transform var(--sq-dur-release) var(--sq-ease-spring);
+    }
+
+    /* Interactive KPI pastel tiles in Control Room */
+    .nexora-control-room .cb-tile {
+      transition:
+        transform var(--sq-dur-release) var(--sq-ease-spring),
+        box-shadow var(--sq-dur-hover) var(--sq-ease-smooth);
+    }
+
+    .nexora-control-room .cb-tile:hover {
+      transform: translate3d(0, var(--sq-card-hover-y), 0) scale(var(--sq-card-hover-scale));
+    }
+
+    .nexora-control-room .cb-tile:active {
+      transform: translate3d(0, 0, 0) scaleX(var(--sq-card-press-sx)) scaleY(var(--sq-card-press-sy));
+      transition-duration: var(--sq-dur-press);
+      transition-timing-function: var(--sq-ease-press);
+    }
+
+    /* Interactive dataset/report/workspace table rows: subtle highlight only, no jump */
+    .nexora-control-room tbody > tr {
+      transition: background-color var(--sq-dur-hover) var(--sq-ease-smooth);
+    }
+
+    /* React Flow pipeline nodes */
+    .nexora-control-room .react-flow__node {
+      transition:
+        filter var(--sq-dur-hover) var(--sq-ease-smooth),
+        box-shadow var(--sq-dur-hover) var(--sq-ease-smooth);
+    }
+
+    /* File upload dropzones */
+    .nexora-control-room label[for*="file"],
+    .nexora-control-room [data-dropzone="true"] {
+      transition:
+        transform var(--sq-dur-release) var(--sq-ease-spring),
+        border-color var(--sq-dur-hover) var(--sq-ease-smooth),
+        background-color var(--sq-dur-hover) var(--sq-ease-smooth);
+    }
+
+    .nexora-control-room [data-dropzone="true"]:hover {
+      transform: scale(1.008);
+    }
+
+    .nexora-control-room [data-dropzone="true"]:active {
+      transform: scaleX(1.012) scaleY(0.988);
+      transition-duration: var(--sq-dur-press);
+    }
+
+    /* Recharts tooltips fade smoothly without misleading data movement */
+    .nexora-control-room .recharts-tooltip-wrapper {
+      transition: transform 140ms var(--sq-ease-smooth), opacity 140ms var(--sq-ease-smooth);
+    }
+
+    /* Recharts legend items */
+    .nexora-control-room .recharts-legend-item {
+      transition: opacity var(--sq-dur-hover) var(--sq-ease-smooth);
+    }
+    .nexora-control-room .recharts-legend-item:hover {
+      opacity: 0.85;
+    }
+
+    /* Portal modals & dropdowns use squash-stretch scale from motion tokens */
+    .nexora-modal-panel {
+      animation: sq-modal-in var(--sq-dur-modal-in) var(--sq-ease-spring) forwards;
+    }
+
+    .nexora-select-menu,
+    .nexora-command-menu {
+      animation: sq-dropdown-in var(--sq-dur-popover-in) var(--sq-ease-spring) both;
+    }
+
+    .nexora-select-menu[data-open-up="true"] {
+      animation: sq-dropdown-in-up var(--sq-dur-popover-in) var(--sq-ease-spring) both;
+    }
+
+    .nexora-select-menu[data-state="closed"],
+    .nexora-command-menu[data-state="closed"] {
+      animation: sq-dropdown-out var(--sq-dur-popover-out) var(--sq-ease-exit) both;
+    }
+  }
+}
+
+@keyframes sq-modal-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, var(--sq-modal-from-y), 0) scale(var(--sq-modal-from-scale));
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes sq-dropdown-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, var(--sq-dropdown-from-y), 0) scaleX(0.97) scaleY(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes sq-dropdown-in-up {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0) scaleX(0.97) scaleY(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes sq-dropdown-out {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(0, -4px, 0) scale(0.97);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sq-btn,
+  .sq-icon-btn,
+  .sq-card-interactive,
+  .sq-icon,
+  .sq-choice,
+  .sq-input {
+    transition: none !important;
+    transform: none !important;
+  }
+
+  .sq-btn:hover,
+  .sq-btn:active,
+  .sq-icon-btn:hover,
+  .sq-icon-btn:active,
+  .sq-card-interactive:hover,
+  .sq-card-interactive:active,
+  .sq-icon-trigger:hover .sq-icon,
+  .sq-icon-trigger:active .sq-icon,
+  .sq-choice:active {
+    transform: none !important;
+  }
+}

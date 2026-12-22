@@ -1,0 +1,181 @@
+@import "tailwindcss";
+@import "./styles/motion-tokens.css";
+@import "./styles/motion-utilities.css";
+@import "./styles/glass.css";
+@import "./styles/reveal.css";
+
+@theme inline {
+  --animate-cell-ripple: cell-ripple var(--duration, 200ms) ease-out none 1 var(--delay, 0ms);
+
+  @keyframes cell-ripple {
+    0% {
+      opacity: 0.4;
+    }
+    50% {
+      opacity: 0.8;
+    }
+    100% {
+      opacity: 0.4;
+    }
+  }
+}
+
+:root {
+  color-scheme: dark;
+
+  /* Surface & Canvas (Unified NEXORA Public Dark Enterprise Theme) */
+  --bg-canvas: #070B14;
+  --bg-surface: #0B111E;
+  --bg-surface-subtle: #111827;
+  --bg-surface-elevated: #0F172A;
+  --bg-surface-tinted: rgba(16, 185, 129, 0.12);
+  --bg-surface-hover: rgba(255, 255, 255, 0.05);
+  --bg-hero-start: #0B191E;
+  --bg-hero-end: #0B3B49;
+  --bg-tooltip: #0F172A;
+
+  /* Text */
+  --text-primary: #F8FAFC;
+  --text-secondary: #CBD5E1;
+  --text-muted: #94A3B8;
+  --text-placeholder: #64748B;
+  --text-inverse: #042F1E;
+  --text-inverse-muted: #475569;
+
+  /* Brand */
+  --brand-primary: #10B981;
+  --brand-primary-hover: #34D399;
+  --brand-primary-fg: #042F1E;
+  --brand-accent: #14B8A6;
+  --brand-accent-hover: #2DD4BF;
+  --brand-accent-soft: rgba(16, 185, 129, 0.15);
+
+  /* Borders */
+  --border-default: rgba(255, 255, 255, 0.1);
+  --border-strong: rgba(255, 255, 255, 0.18);
+  --border-subtle: rgba(255, 255, 255, 0.06);
+
+  /* Semantic */
+  --status-success-fg: #34D399;
+  --status-success-bg: rgba(16, 185, 129, 0.16);
+  --status-danger-fg: #FDA4AF;
+  --status-danger-bg: rgba(244, 63, 94, 0.16);
+  --status-warning-fg: #FCD34D;
+  --status-warning-bg: rgba(245, 158, 11, 0.16);
+  --status-info-fg: #38BDF8;
+  --status-info-bg: rgba(56, 189, 248, 0.16);
+
+  /* Typography (Corbel-inspired crisp geometric sans) */
+  --font-sans: 'Urbanist', 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+  --lh-display: 1.1;
+  --lh-h1: 1.15;
+  --lh-h2: 1.2;
+  --lh-h3: 1.28;
+  --lh-body: 1.45;
+  --lh-control: 1.4;
+
+  /* Radii & 3-Layer Neutral Shadows (charles-design-tips #7) */
+  --radius-card: 22px;
+  --radius-control: 10px;
+  --shadow-card:
+    0 0 0 1px rgba(0, 0, 0, 0.14),
+    0 2px 4px rgba(0, 0, 0, 0.12),
+    0 12px 28px -6px rgba(0, 0, 0, 0.16);
+  --shadow-popover:
+    0 0 0 1px rgba(0, 0, 0, 0.16),
+    0 4px 10px rgba(0, 0, 0, 0.14),
+    0 14px 28px -6px rgba(0, 0, 0, 0.16);
+}
+
+body {
+  font-family: var(--font-sans);
+  line-height: var(--lh-body);
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Right-aligned comparable table numbers (charles-design-tips #17) */
+.nx-num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Heading line-heights & spacing (charles-design-tips #6 & #15) */
+.nx-display {
+  line-height: var(--lh-display);
+}
+.nx-h1 {
+  line-height: var(--lh-h1);
+}
+.nx-h2 {
+  line-height: var(--lh-h2);
+}
+.nx-h3 {
+  line-height: var(--lh-h3);
+}
+
+/* Hide scrollbars while preserving scrollability */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Ensure native form controls & Recharts tooltips match Corbel dark obsidian theme */
+select {
+  color-scheme: dark;
+  accent-color: #10B981;
+}
+
+select option,
+select optgroup {
+  background-color: #141e25;
+  color: #e8eef1;
+}
+
+select option:checked,
+select option:hover,
+select option:focus {
+  background: linear-gradient(#10B981, #10B981);
+  background-color: #10B981;
+  color: #032218;
+}
+
+.recharts-default-tooltip {
+  background-color: rgba(14, 21, 27, 0.96) !important;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  border-radius: 14px !important;
+  color: #e8eef1 !important;
+  box-shadow: 0 12px 28px -6px rgba(0, 0, 0, 0.35) !important;
+}
+
+.recharts-tooltip-label {
+  color: #e8eef1 !important;
+  font-weight: 600 !important;
+}
+
+.react-flow__controls-button {
+  background-color: #141e25 !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+  fill: #cbd5e1 !important;
+}
+
+.react-flow__controls-button:hover {
+  background-color: #1c2831 !important;
+  fill: #34d399 !important;
+}
+
+.react-flow__minimap {
+  background-color: #141e25 !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+}

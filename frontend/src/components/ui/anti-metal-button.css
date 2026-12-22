@@ -1,0 +1,25 @@
+@keyframes mc-anti-metal-button-dot-wave {
+  0%,
+  70%,
+  100% {
+    opacity: 0.25;
+    transform: scale(0.85);
+  }
+  35% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.mc-anti-metal-button-dot {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: mc-anti-metal-button-dot-wave 1.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mc-anti-metal-button-dot {
+    animation: none;
+    opacity: 1;
+  }
+}

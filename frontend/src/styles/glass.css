@@ -1,0 +1,316 @@
+/*
+ * NEXORA Frosted Glass Control-Room Material System
+ * Inspired by Refer/glass-admin-control-room and Refer/glass-admin-dashboard,
+ * adapted to NEXORA's obsidian + emerald/teal/sky theme.
+ */
+
+:root {
+  /* Corbel Dark Mesh & Pane System */
+  --nx-bg: #0c1216;
+  --nx-orb-1: rgba(70, 140, 200, 0.28);  /* Soft Ocean Blue */
+  --nx-orb-2: rgba(46, 160, 128, 0.24);  /* Soft Mint Emerald */
+  --nx-orb-3: rgba(230, 120, 95, 0.14);  /* Warm Coral Accent */
+  --nx-orb-4: rgba(29, 75, 74, 0.30);    /* Deep Pine */
+
+  /* Corbel signature solid pastel KPI tile tokens (with dark ink) */
+  --cb-sky: #a9d2f1;
+  --cb-mint: #a7e1ca;
+  --cb-lemon: #f1e08f;
+  --cb-coral: #f6b4a3;
+  --cb-ocean: #1d4d6a;
+  --cb-tile-ink: #14202a;
+  --cb-tile-muted: rgba(20, 32, 42, 0.76);
+  --cb-tile-line: rgba(20, 32, 42, 0.20);
+
+  /* Dark Liquid Glass Frost Veil tokens (Corbel pane proportions) */
+  --lg-surface-card: rgba(255, 255, 255, 0.05);
+  --lg-surface-thick: rgba(16, 24, 30, 0.90);
+  --lg-surface-overlay: rgba(14, 21, 27, 0.97);
+  --lg-surface-pill: rgba(20, 30, 38, 0.72);
+  --lg-lip-top: rgba(255, 255, 255, 0.12);
+  --lg-lip-inner: rgba(255, 255, 255, 0.075);
+
+  --nx-glass: var(--lg-surface-card);
+  --nx-glass-hover: rgba(15, 23, 42, 0.92);
+  --nx-glass-thick: var(--lg-surface-thick);
+  --nx-well: rgba(255, 255, 255, 0.06);
+  --nx-well-hover: rgba(255, 255, 255, 0.11);
+
+  --nx-rim-top: rgba(255, 255, 255, 0.20);
+  --nx-rim: rgba(255, 255, 255, 0.09);
+  --nx-rim-low: rgba(0, 0, 0, 0.28);
+  --nx-shade: rgba(0, 0, 0, 0.55);
+
+  /* Three-layer neutral shadows (charles-design-tips #7: blur <= 28px, no colored halos) */
+  --nx-card-shadow:
+    inset 0 1px 0 0 var(--lg-lip-inner),
+    0 0 0 1px rgba(255, 255, 255, 0.08),
+    0 2px 4px rgba(0, 0, 0, 0.12),
+    0 12px 28px -6px rgba(0, 0, 0, 0.16);
+
+  --nx-thick-shadow:
+    inset 0 1px 0 0 var(--lg-lip-top),
+    0 0 0 1px rgba(255, 255, 255, 0.11),
+    0 4px 10px rgba(0, 0, 0, 0.14),
+    0 16px 28px -6px rgba(0, 0, 0, 0.16);
+}
+
+@layer components {
+/* Fixed ambient wallpaper with soft emerald/teal/sky orbs + subtle dot grain */
+.nexora-wallpaper {
+  position: relative;
+  background-color: var(--nx-bg);
+  isolation: isolate;
+}
+
+.nexora-wallpaper::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background:
+    radial-gradient(620px 540px at 12% 10%, var(--nx-orb-1), transparent 65%),
+    radial-gradient(680px 600px at 88% 14%, var(--nx-orb-3), transparent 68%),
+    radial-gradient(760px 620px at 78% 88%, var(--nx-orb-2), transparent 66%),
+    radial-gradient(580px 520px at 18% 86%, var(--nx-orb-4), transparent 65%),
+    var(--nx-bg);
+}
+
+.nexora-wallpaper::after {
+  content: none;
+}
+
+/* Standard card surface (lightweight frost, keeps dense tables/charts crisp) */
+.nexora-glass {
+  position: relative;
+  background: var(--nx-glass);
+  backdrop-filter: blur(12px) saturate(140%);
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
+  box-shadow: var(--nx-card-shadow);
+  border: 0;
+}
+
+.nexora-glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    radial-gradient(115% 75% at 0% 0%, rgba(255, 255, 255, 0.05), transparent 44%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.025), transparent 36%);
+}
+
+/* Liquid Glass frost pill (floating badges / controls over Vanta Waves) */
+.nexora-frost-pill {
+  position: relative;
+  background: var(--lg-surface-pill);
+  backdrop-filter: blur(16px) saturate(165%);
+  -webkit-backdrop-filter: blur(16px) saturate(165%);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.24),
+    inset 0 -1px 0 0 rgba(255, 255, 255, 0.08),
+    0 0 0 1px rgba(52, 211, 153, 0.24),
+    0 4px 12px rgba(0, 0, 0, 0.16);
+}
+
+/* Solid opaque fallback for browsers without backdrop-filter */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .nexora-glass {
+    background: #141e25;
+  }
+  .nexora-glass-thick,
+  .nexora-frost-pill {
+    background: #0c1216;
+  }
+}
+
+/* Corbel signature solid pastel KPI tiles (dark ink for high contrast) */
+.cb-tile {
+  position: relative;
+  border-radius: 22px;
+  color: var(--cb-tile-ink);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.40),
+    0 2px 4px rgba(0, 0, 0, 0.12),
+    0 12px 24px -10px rgba(0, 0, 0, 0.28);
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms ease;
+}
+
+.cb-tile:hover {
+  transform: translateY(-3px);
+}
+
+.cb-sky {
+  background: var(--cb-sky);
+}
+
+.cb-mint {
+  background: var(--cb-mint);
+}
+
+.cb-lemon {
+  background: var(--cb-lemon);
+}
+
+.cb-coral {
+  background: var(--cb-coral);
+}
+
+.cb-ocean {
+  position: relative;
+  border-radius: 22px;
+  color: #f3f7f8;
+  background: linear-gradient(145deg, #24597a 0%, #173f5f 58%, #102a40 100%);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.16),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.10),
+    0 14px 32px -14px rgba(0, 0, 0, 0.48);
+}
+
+.cb-tile-divider {
+  border-top: 1px dashed var(--cb-tile-line);
+}
+
+/* Thick frosted glass (floating sidebar, detached topbar, popovers, modals) */
+.nexora-glass-thick {
+  position: relative;
+  background: var(--nx-glass-thick);
+  backdrop-filter: blur(34px) saturate(175%);
+  -webkit-backdrop-filter: blur(34px) saturate(175%);
+  box-shadow: var(--nx-thick-shadow);
+  border: 0;
+}
+
+.nexora-glass-thick::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    radial-gradient(120% 70% at 0% 0%, rgba(255, 255, 255, 0.10), transparent 42%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.04), transparent 32%);
+}
+
+/* Emerald hero anchor glass card (restrained dark-mode chroma, no outer glow) */
+.nexora-glass-hero {
+  position: relative;
+  background:
+    radial-gradient(120% 90% at 0% 0%, rgba(16, 185, 129, 0.20), transparent 55%),
+    linear-gradient(135deg, rgba(6, 40, 36, 0.78), rgba(11, 25, 38, 0.76));
+  backdrop-filter: blur(28px) saturate(155%);
+  -webkit-backdrop-filter: blur(28px) saturate(155%);
+  box-shadow:
+    0 0 0 1px rgba(52, 211, 153, 0.22),
+    0 2px 4px rgba(0, 0, 0, 0.12),
+    0 12px 28px -6px rgba(0, 0, 0, 0.16);
+}
+
+.nexora-glass-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), transparent 40%);
+}
+
+/* Controls inside glass (tinted fill, no second blur layer) */
+.nexora-well {
+  background: var(--nx-well);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.nexora-well:hover {
+  background: var(--nx-well-hover);
+  border-color: rgba(16, 185, 129, 0.35);
+}
+
+/* Active nav pill (single emerald hue, dark ink for high contrast) */
+.nexora-nav-active {
+  background: #10B981;
+  color: #032218;
+  font-weight: 600;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.14),
+    0 2px 4px rgba(0, 0, 0, 0.12);
+}
+
+/* Global CTA-Glow cursor-following radial spotlight on cards, navbars & pills */
+.nexora-glass::after,
+.nexora-glass-thick::after,
+.nexora-glass-hero::after,
+.nexora-frost-pill::after,
+.cb-ocean::after,
+[data-glow-surface]::after,
+[data-glow-card="true"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 520ms cubic-bezier(0.22, 1, 0.36, 1);
+  background:
+    radial-gradient(
+      360px circle at var(--nx-gx, 50%) var(--nx-gy, 50%),
+      rgba(16, 185, 129, 0.16),
+      transparent 60%
+    ),
+    radial-gradient(
+      500px circle at var(--nx-gx, 50%) var(--nx-gy, 50%),
+      rgba(34, 211, 238, 0.09),
+      transparent 68%
+    );
+}
+
+.nexora-glass[data-glow-active="true"]::after,
+.nexora-glass-thick[data-glow-active="true"]::after,
+.nexora-glass-hero[data-glow-active="true"]::after,
+.nexora-frost-pill[data-glow-active="true"]::after,
+.cb-ocean[data-glow-active="true"]::after,
+[data-glow-surface][data-glow-active="true"]::after,
+[data-glow-card="true"][data-glow-active="true"]::after {
+  opacity: 1;
+}
+
+/* Subtle specular spotlight on Corbel pastel KPI tiles */
+.cb-tile::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 480ms cubic-bezier(0.22, 1, 0.36, 1);
+  background: radial-gradient(
+    260px circle at var(--nx-gx, 50%) var(--nx-gy, 50%),
+    rgba(255, 255, 255, 0.42),
+    transparent 62%
+  );
+}
+
+.cb-tile[data-glow-active="true"]::after {
+  opacity: 1;
+}
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nexora-wallpaper::before {
+    opacity: 0.7;
+  }
+
+  .nexora-glass::after,
+  .nexora-glass-thick::after,
+  .nexora-glass-hero::after,
+  .nexora-frost-pill::after,
+  .cb-tile::after,
+  .cb-ocean::after,
+  [data-glow-surface]::after,
+  [data-glow-card="true"]::after {
+    display: none !important;
+  }
+}

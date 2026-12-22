@@ -1,0 +1,87 @@
+/*
+ * NEXORA Squash & Stretch Motion Tokens
+ * Centralized timing, spring easing, and subtle volume-preserving transform
+ * scales for the NEXORA Control Room (authenticated application).
+ */
+
+:root {
+  /* Durations (120–280ms tactile enterprise range) */
+  --sq-dur-press: 120ms;
+  --sq-dur-hover: 180ms;
+  --sq-dur-release: 260ms;
+  --sq-dur-icon: 200ms;
+  --sq-dur-control: 160ms;
+  --sq-dur-popover-in: 190ms;
+  --sq-dur-popover-out: 130ms;
+  --sq-dur-modal-in: 240ms;
+  --sq-dur-modal-out: 160ms;
+
+  /* Easing curves */
+  --sq-ease-press: cubic-bezier(0.25, 0.8, 0.3, 1);
+  --sq-ease-spring: cubic-bezier(0.34, 1.42, 0.44, 1);
+  --sq-ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+  --sq-ease-exit: cubic-bezier(0.4, 0, 1, 1);
+
+  /* Button squash & stretch (volume-preserving subtle overshoot) */
+  --sq-btn-hover-scale: 1.02;
+  --sq-btn-press-sx: 1.04;
+  --sq-btn-press-sy: 0.92;
+
+  /* Icon button (slightly tighter pivot) */
+  --sq-icon-btn-hover-scale: 1.06;
+  --sq-icon-btn-press-sx: 1.07;
+  --sq-icon-btn-press-sy: 0.9;
+
+  /* Interactive card squash & stretch */
+  --sq-card-hover-scale: 1.01;
+  --sq-card-hover-y: -2px;
+  --sq-card-press-sx: 1.015;
+  --sq-card-press-sy: 0.985;
+
+  /* Standalone / nested icon interaction */
+  --sq-icon-hover-scale: 1.09;
+  --sq-icon-press-scale: 0.92;
+
+  /* Choice controls (checkbox, radio, switch, segmented tabs) */
+  --sq-control-press-sx: 1.05;
+  --sq-control-press-sy: 0.93;
+
+  /* Modal & dropdown entrance scales */
+  --sq-modal-from-scale: 0.96;
+  --sq-modal-from-y: 10px;
+  --sq-dropdown-from-scale: 0.97;
+  --sq-dropdown-from-y: -6px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --sq-dur-press: 0ms;
+    --sq-dur-hover: 0ms;
+    --sq-dur-release: 0ms;
+    --sq-dur-icon: 0ms;
+    --sq-dur-control: 0ms;
+    --sq-dur-popover-in: 0ms;
+    --sq-dur-popover-out: 0ms;
+    --sq-dur-modal-in: 0ms;
+    --sq-dur-modal-out: 0ms;
+
+    --sq-btn-hover-scale: 1;
+    --sq-btn-press-sx: 1;
+    --sq-btn-press-sy: 1;
+    --sq-icon-btn-hover-scale: 1;
+    --sq-icon-btn-press-sx: 1;
+    --sq-icon-btn-press-sy: 1;
+    --sq-card-hover-scale: 1;
+    --sq-card-hover-y: 0px;
+    --sq-card-press-sx: 1;
+    --sq-card-press-sy: 1;
+    --sq-icon-hover-scale: 1;
+    --sq-icon-press-scale: 1;
+    --sq-control-press-sx: 1;
+    --sq-control-press-sy: 1;
+    --sq-modal-from-scale: 1;
+    --sq-modal-from-y: 0px;
+    --sq-dropdown-from-scale: 1;
+    --sq-dropdown-from-y: 0px;
+  }
+}

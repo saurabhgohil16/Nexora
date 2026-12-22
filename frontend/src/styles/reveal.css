@@ -1,0 +1,654 @@
+/* Global Motion Tokens, Reveal, Popover, Palette, Drawer & Modal System (charles-ux-animation) */
+
+:root {
+  /* Distinct names avoid overriding Tailwind v4 internal --ease-out / --ease-in-out utilities */
+  --ease-enter: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-move: cubic-bezier(0.77, 0, 0.175, 1);
+
+  --dur-press: 120ms;
+  --dur-hover: 150ms;
+  --dur-palette: 140ms;
+  --dur-popover: 160ms;
+  --dur-popover-out: 120ms;
+  --dur-modal: 220ms;
+  --dur-modal-out: 160ms;
+  --dur-drawer: 280ms;
+  --dur-drawer-out: 200ms;
+  --dur-reveal: 460ms;
+  --dur-shake: 360ms;
+}
+
+.nexora-reveal {
+  opacity: 0;
+  filter: blur(var(--reveal-blur, 6px));
+  transform: translate3d(0, var(--reveal-distance, 14px), 0);
+  transition-property: opacity, filter, transform;
+  transition-duration: var(--reveal-duration, var(--dur-reveal));
+  transition-timing-function: var(--ease-enter);
+  transition-delay: var(--reveal-delay, 0ms);
+  will-change: opacity, filter, transform;
+}
+
+.nexora-reveal.is-revealed {
+  opacity: 1;
+  filter: blur(0px);
+  transform: translate3d(0, 0, 0);
+  will-change: auto;
+}
+
+/* Paired modal & backdrop share one duration and curve */
+@keyframes nexora-backdrop-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes nexora-modal-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+/* Popover / dropdown anchored with origin awareness (unfolds straight from its trigger button) */
+@keyframes nexora-menu-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -6px, 0) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes nexora-menu-out {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(0, -4px, 0) scale(0.96);
+  }
+}
+
+@keyframes nexora-menu-in-up {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 4px, 0) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes nexora-menu-out-up {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(0, 4px, 0) scale(0.96);
+  }
+}
+
+@keyframes nexora-popover-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -4px, 0) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+/* Command palette (Ctrl+K): ultra-fast, no blur */
+@keyframes nexora-palette-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 4px, 0) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+/* Error shake (submit failure only, never on blur) */
+@keyframes nexora-error-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  16% {
+    transform: translateX(-10px);
+  }
+  33% {
+    transform: translateX(10px);
+  }
+  50% {
+    transform: translateX(-6px);
+  }
+  66% {
+    transform: translateX(6px);
+  }
+  83% {
+    transform: translateX(-3px);
+  }
+}
+
+.nexora-modal-backdrop {
+  animation: nexora-backdrop-in var(--dur-modal) var(--ease-enter) forwards;
+}
+
+.nexora-modal-panel {
+  animation: nexora-modal-in var(--dur-modal) var(--ease-enter) forwards;
+}
+
+.nexora-popover {
+  background-color: rgba(8, 13, 24, 0.97) !important;
+  backdrop-filter: blur(24px) saturate(150%);
+  -webkit-backdrop-filter: blur(24px) saturate(150%);
+  animation: nexora-menu-in 190ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.nexora-palette-panel {
+  background-color: var(--lg-surface-overlay, rgba(8, 13, 24, 0.97)) !important;
+  backdrop-filter: blur(24px) saturate(150%);
+  -webkit-backdrop-filter: blur(24px) saturate(150%);
+  animation: nexora-palette-in var(--dur-palette) var(--ease-enter) forwards;
+}
+
+.nexora-error-shake {
+  animation: nexora-error-shake var(--dur-shake) var(--ease-enter) both;
+}
+
+/* Interruptible mobile drawer (280ms in, 200ms out) */
+.nexora-drawer-backdrop {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur-drawer-out) var(--ease-enter);
+}
+
+.nexora-drawer-backdrop[data-open="true"] {
+  opacity: 1;
+  pointer-events: auto;
+  transition-duration: var(--dur-drawer);
+}
+
+.nexora-drawer {
+  transform: translate3d(-110%, 0, 0);
+  transition: transform var(--dur-drawer-out) var(--ease-enter);
+}
+
+.nexora-drawer[data-open="true"] {
+  transform: translate3d(0, 0, 0);
+  transition-duration: var(--dur-drawer);
+}
+
+/* Expand invisible hit area for small icon buttons (Fitts's law / WCAG 2.2) */
+/* GlassSelect rounded dropdown menu + staggered option text fade-in */
+@keyframes nexora-select-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -6px, 0) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes nexora-select-item-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 4px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.nexora-select-menu {
+  background: rgba(12, 18, 23, 0.985);
+  backdrop-filter: blur(24px) saturate(165%);
+  -webkit-backdrop-filter: blur(24px) saturate(165%);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.16),
+    0 0 0 1px rgba(255, 255, 255, 0.12),
+    0 20px 40px -10px rgba(0, 0, 0, 0.62);
+  transform-origin: top center;
+  animation: nexora-menu-in 140ms ease-out both;
+}
+
+.nexora-select-menu[data-open-up="true"] {
+  transform-origin: bottom center;
+  animation: nexora-menu-in-up 140ms ease-out both;
+}
+
+.nexora-select-menu[data-state="closed"] {
+  pointer-events: none;
+  animation: nexora-menu-out 140ms ease-out both;
+}
+
+.nexora-select-menu[data-open-up="true"][data-state="closed"] {
+  animation: nexora-menu-out-up 140ms ease-out both;
+}
+
+.nexora-command-menu {
+  background: rgba(12, 18, 23, 0.985);
+  backdrop-filter: blur(24px) saturate(165%);
+  -webkit-backdrop-filter: blur(24px) saturate(165%);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.16),
+    0 0 0 1px rgba(255, 255, 255, 0.12),
+    0 20px 40px -10px rgba(0, 0, 0, 0.62);
+  animation: nexora-menu-in 140ms ease-out both;
+}
+
+.nexora-command-menu[data-state="closed"] {
+  pointer-events: none;
+  animation: nexora-menu-out 140ms ease-out both;
+}
+
+.nexora-select-item {
+  opacity: 0;
+  animation: nexora-select-item-in 200ms var(--ease-enter) forwards;
+}
+
+@keyframes nexora-price-roll {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 65%, 0);
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    filter: blur(0px);
+  }
+}
+
+.nexora-price-roll {
+  display: inline-block;
+  animation: nexora-price-roll 320ms var(--ease-enter) both;
+}
+
+/* SlitRiseText clipped spring-feel rise reveal (zero external motion deps) */
+@keyframes nexora-slit-rise {
+  from {
+    transform: translate3d(0, var(--slit-from, 110%), 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.nexora-slit-piece {
+  display: inline-block;
+  transform: translate3d(0, var(--slit-from, 110%), 0);
+  will-change: transform;
+}
+
+.nexora-slit-piece.is-active {
+  animation: nexora-slit-rise 560ms cubic-bezier(0.22, 1, 0.36, 1) var(--slit-delay, 0ms) both;
+}
+
+/* Global automatic Slit Rise entrance for all page headings without explicit SlitRiseText */
+@keyframes nexora-heading-slit-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0);
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+main h1:not(:has(.nexora-slit-piece)),
+main h2:not(:has(.nexora-slit-piece)),
+.nexora-tab-enter h1:not(:has(.nexora-slit-piece)),
+.nexora-tab-enter h2:not(:has(.nexora-slit-piece)) {
+  animation: nexora-heading-slit-rise 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Smooth bottom-to-up page transition on public & authenticated route switches */
+@keyframes nexora-page-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 22px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.nexora-page-enter {
+  animation: nexora-page-rise 460ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Global subtle stagger for public sections, lists, and table rows */
+.nexora-page-enter > section,
+.nexora-page-enter > div > section {
+  animation: nexora-page-rise 540ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.nexora-page-enter > section:nth-child(2),
+.nexora-page-enter > div > section:nth-child(2) {
+  animation-delay: 65ms;
+}
+.nexora-page-enter > section:nth-child(3),
+.nexora-page-enter > div > section:nth-child(3) {
+  animation-delay: 130ms;
+}
+.nexora-page-enter > section:nth-child(4),
+.nexora-page-enter > div > section:nth-child(4) {
+  animation-delay: 195ms;
+}
+.nexora-page-enter > section:nth-child(n+5),
+.nexora-page-enter > div > section:nth-child(n+5) {
+  animation-delay: 240ms;
+}
+
+.nexora-tab-enter tbody > tr {
+  animation: nexora-tab-rise 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.nexora-tab-enter tbody > tr:nth-child(1) { animation-delay: 60ms; }
+.nexora-tab-enter tbody > tr:nth-child(2) { animation-delay: 88ms; }
+.nexora-tab-enter tbody > tr:nth-child(3) { animation-delay: 116ms; }
+.nexora-tab-enter tbody > tr:nth-child(4) { animation-delay: 144ms; }
+.nexora-tab-enter tbody > tr:nth-child(5) { animation-delay: 172ms; }
+.nexora-tab-enter tbody > tr:nth-child(6) { animation-delay: 200ms; }
+.nexora-tab-enter tbody > tr:nth-child(7) { animation-delay: 228ms; }
+.nexora-tab-enter tbody > tr:nth-child(n+8) { animation-delay: 256ms; }
+
+.nexora-tab-enter ul > li {
+  animation: nexora-tab-rise 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.nexora-tab-enter ul > li:nth-child(2) { animation-delay: 40ms; }
+.nexora-tab-enter ul > li:nth-child(3) { animation-delay: 80ms; }
+.nexora-tab-enter ul > li:nth-child(4) { animation-delay: 120ms; }
+.nexora-tab-enter ul > li:nth-child(5) { animation-delay: 160ms; }
+.nexora-tab-enter ul > li:nth-child(n+6) { animation-delay: 200ms; }
+
+/* Smooth slit-rise page, tab, card & text entrance whenever switching tabs/routes */
+@keyframes nexora-tab-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.nexora-tab-enter {
+  animation: nexora-tab-rise 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Control Room slower word-by-word text & card-by-card staggered entrance */
+@keyframes nexora-word-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 110%, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.nexora-word-mask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  padding-bottom: 0.1em;
+  margin-bottom: -0.1em;
+}
+
+.nexora-word-rise {
+  display: inline-block;
+  animation: nexora-word-rise 680ms cubic-bezier(0.22, 1, 0.36, 1) var(--word-delay, 0ms) both;
+}
+
+/* Card-by-card stagger across Control Room grids and top-level sections */
+.nexora-tab-enter > * > *,
+.nexora-tab-enter > div > * {
+  animation: nexora-tab-rise 620ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.nexora-tab-enter > * > *:nth-child(2),
+.nexora-tab-enter > div > *:nth-child(2),
+.nexora-tab-enter .grid > *:nth-child(2) {
+  animation-delay: 95ms;
+}
+.nexora-tab-enter > * > *:nth-child(3),
+.nexora-tab-enter > div > *:nth-child(3),
+.nexora-tab-enter .grid > *:nth-child(3) {
+  animation-delay: 190ms;
+}
+.nexora-tab-enter > * > *:nth-child(4),
+.nexora-tab-enter > div > *:nth-child(4),
+.nexora-tab-enter .grid > *:nth-child(4) {
+  animation-delay: 285ms;
+}
+.nexora-tab-enter > * > *:nth-child(5),
+.nexora-tab-enter > div > *:nth-child(5),
+.nexora-tab-enter .grid > *:nth-child(5) {
+  animation-delay: 380ms;
+}
+.nexora-tab-enter > * > *:nth-child(6),
+.nexora-tab-enter > div > *:nth-child(6),
+.nexora-tab-enter .grid > *:nth-child(6) {
+  animation-delay: 475ms;
+}
+.nexora-tab-enter > * > *:nth-child(n+7),
+.nexora-tab-enter > div > *:nth-child(n+7),
+.nexora-tab-enter .grid > *:nth-child(n+7) {
+  animation-delay: 550ms;
+}
+
+.nexora-tab-enter .grid > * {
+  animation: nexora-tab-rise 640ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Control Room global Slit Rise: separate animations for big headings vs small text */
+@keyframes nexora-slit-big {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 22px, 0);
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes nexora-slit-small {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes nexora-slit-metric {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -14px, 0);
+    clip-path: inset(100% 0 0 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+.nexora-tab-enter h1:not(:has(.nexora-slit-piece)):not(:has(.nexora-word-rise)) {
+  animation: nexora-slit-big 760ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.nexora-tab-enter h2:not(:has(.nexora-slit-piece)):not(:has(.nexora-word-rise)) {
+  animation: nexora-slit-big 700ms cubic-bezier(0.22, 1, 0.36, 1) 120ms both;
+}
+
+.nexora-tab-enter h3:not(:has(.nexora-slit-piece)):not(:has(.nexora-word-rise)),
+.nexora-tab-enter h4:not(:has(.nexora-slit-piece)):not(:has(.nexora-word-rise)),
+.nexora-tab-enter p:not(:has(.nexora-slit-piece)):not(:has(.nexora-word-rise)),
+.nexora-tab-enter label:not(:has(.nexora-slit-piece)):not(:has(.nexora-word-rise)),
+.nexora-tab-enter dt:not(:has(.nexora-slit-piece)):not(:has(.nexora-word-rise)),
+.nexora-tab-enter th:not(:has(.nexora-slit-piece)):not(:has(.nexora-word-rise)) {
+  animation: nexora-slit-small 600ms cubic-bezier(0.22, 1, 0.36, 1) 160ms both;
+}
+
+.nexora-tab-enter .cb-tile .tabular-nums {
+  animation: nexora-slit-metric 720ms cubic-bezier(0.22, 1, 0.36, 1) 200ms both;
+}
+
+/* Pulse Loading Button click-point ripple (global across all buttons) */
+@keyframes nexora-pulse-ripple {
+  from {
+    opacity: 0.22;
+    transform: scale(0);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+
+.nexora-btn-ripple-layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.nexora-btn-ripple {
+  position: absolute;
+  border-radius: 9999px;
+  background-color: currentColor;
+  pointer-events: none;
+  transform-origin: center;
+  animation: nexora-pulse-ripple 650ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  button:not(:disabled):not([aria-busy="true"]):not([data-no-press-scale]):not([data-motion-managed]):not(.w-full):active {
+    transform: scaleX(var(--sq-btn-press-sx, 1.04)) scaleY(var(--sq-btn-press-sy, 0.92));
+    transition: transform var(--sq-dur-press, 120ms) var(--sq-ease-press, cubic-bezier(0.25, 0.8, 0.3, 1));
+  }
+  button.w-full:not(:disabled):not([aria-busy="true"]):not([data-no-press-scale]):not([data-motion-managed]):active {
+    transform: scaleX(0.992) scaleY(0.965);
+    transition: transform var(--sq-dur-press, 120ms) var(--sq-ease-press, cubic-bezier(0.25, 0.8, 0.3, 1));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nexora-select-menu,
+  .nexora-command-menu,
+  .nexora-select-item,
+  .nexora-price-roll,
+  .nexora-slit-piece,
+  .nexora-slit-piece.is-active,
+  .nexora-tab-enter > * > *,
+  .nexora-page-enter,
+  .nexora-btn-ripple,
+  main h1,
+  main h2,
+  .nexora-tab-enter h1,
+  .nexora-tab-enter h2,
+  .nexora-tab-enter h3,
+  .nexora-tab-enter h4,
+  .nexora-tab-enter p,
+  .nexora-tab-enter label,
+  .nexora-tab-enter dt,
+  .nexora-tab-enter th,
+  .nexora-tab-enter .cb-tile .tabular-nums,
+  .nexora-word-rise,
+  .nexora-tab-enter > .grid > *,
+  .nexora-tab-enter .grid > *,
+  .nexora-tab-enter tbody > tr,
+  .nexora-tab-enter ul > li,
+  .nexora-page-enter > section,
+  .nexora-page-enter > div > section {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+    clip-path: none !important;
+  }
+}
+
+@layer components {
+  .nexora-hit-area {
+    position: relative;
+  }
+  .nexora-hit-area::before {
+    content: "";
+    position: absolute;
+    inset: 50% auto auto 50%;
+    width: max(100%, 40px);
+    height: max(100%, 40px);
+    translate: -50% -50%;
+  }
+}
+
+@media (pointer: coarse) {
+  .nexora-hit-area::before {
+    width: max(100%, 44px);
+    height: max(100%, 44px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nexora-reveal,
+  .nexora-reveal.is-revealed {
+    opacity: 1 !important;
+    filter: none !important;
+    transform: none !important;
+    transition: none !important;
+    will-change: auto !important;
+  }
+
+  .nexora-modal-backdrop,
+  .nexora-modal-panel,
+  .nexora-popover,
+  .nexora-palette-panel,
+  .nexora-error-shake {
+    animation: none !important;
+    opacity: 1 !important;
+    filter: none !important;
+    transform: none !important;
+  }
+
+  .nexora-drawer,
+  .nexora-drawer[data-open="true"] {
+    transition: none !important;
+  }
+}

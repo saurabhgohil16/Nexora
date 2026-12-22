@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+.pytest_cache/
+
+# Node / Frontend
+node_modules/
+dist/
+.vite/
+
+# Environment
+.env
+.env.*
+*.env
+*.local
+!.env.example
+!*.env.example
+
+# IDE & OS
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Storage & Local Data
+backend/storage/
+storage/
+
+# Security Audit (delete after fixes are complete)
+AUDIT.md
