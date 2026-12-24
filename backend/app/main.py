@@ -36,7 +36,7 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
             raise RuntimeError(
                 "JWT_SECRET_KEY must be set to a strong secret in production."
             )
-        if settings.POSTGRES_PASSWORD == "nexora_dev_password":
+        if not settings.DATABASE_URL and settings.POSTGRES_PASSWORD == "nexora_dev_password":
             raise RuntimeError(
                 "POSTGRES_PASSWORD must be overridden in production."
             )
