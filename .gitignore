@@ -28,6 +28,8 @@ Thumbs.db
 # Storage & Local Data
 backend/storage/
 storage/
+backups/
+*.dump
 
 # Security Audit (delete after fixes are complete)
 AUDIT.md
