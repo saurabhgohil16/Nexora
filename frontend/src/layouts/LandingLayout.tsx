@@ -291,8 +291,22 @@ export function LandingLayout({ children }: LandingLayoutProps) {
             </div>
           </div>
 
-          <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-8 text-xs text-slate-500 sm:flex-row">
+          <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-8 text-xs text-slate-500 sm:flex-row sm:flex-wrap">
             <p>© {new Date().getFullYear()} NEXORA Platform. All rights reserved.</p>
+            <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
+              <span>Built by Saurabh Gohil</span>
+              <span aria-hidden="true" className="text-white/20">
+                •
+              </span>
+              <a
+                href="https://portfolio-saurabh-1410.vercel.app/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-slate-400 transition-colors hover:text-emerald-400"
+              >
+                My Portfolio ↗
+              </a>
+            </div>
             <p>Intelligent Data Analytics &amp; Engineering Platform</p>
           </div>
         </div>
